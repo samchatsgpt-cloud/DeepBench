@@ -5,7 +5,7 @@ from pathlib import Path
 from collections import defaultdict
 ROOT=Path(__file__).resolve().parents[1]
 # Canonical IDs, historical codes (Basketball Reference / nflverse / common aliases).
-NBA_ALIAS={'BRK':'BKN','NJN':'BKN','NYN':'BKN','NYA':'BKN','BUF':'LAC','SDC':'LAC','SDR':'HOU','VAN':'MEM','NOH':'NOP','NOK':'NOP','SEA':'OKC','PHO':'PHX','CHH':'CHA','CHO':'CHA','CAP':'WAS','WSB':'WAS','BAL':'WAS','CHP':'WAS','CHZ':'WAS','SYR':'PHI','PHW':'GSW','SFW':'GSW','MNL':'LAL','ROC':'SAC','CIN':'SAC','KCO':'SAC','KCK':'SAC','STL':'ATL','MLH':'ATL','TRI':'ATL','FTW':'DET','NOJ':'UTA'}
+NBA_ALIAS={'BRK':'BKN','NJN':'BKN','NYN':'BKN','NYA':'BKN','BUF':'LAC','SDC':'LAC','SDR':'HOU','VAN':'MEM','NOH':'NOP','NOK':'NOP','SEA':'OKC','PHO':'PHX','CHH':'CHA','CHO':'CHA','CAP':'WAS','WSB':'WAS','BAL':'WAS','CHP':'WAS','CHZ':'WAS','SYR':'PHI','PHW':'GSW','SFW':'GSW','MNL':'LAL','ROC':'SAC','CIN':'SAC','KCO':'SAC','KCK':'SAC','STL':'ATL','MLH':'ATL','TRI':'ATL','FTW':'DET','NOJ':'UTA','NOK':'NOP','NJ':'BKN','NO':'NOP','GS':'GSW','SA':'SAS','UTAH':'UTA','NY':'NYK','PHILA':'PHI','WSH':'WAS','LA':'LAL'}
 NFL_ALIAS={'LAR':'LAR','LA':'LAR','STL':'LAR','RAM':'LAR','SD':'LAC','SDG':'LAC','OAK':'LV','LVR':'LV','RAI':'LV','WSH':'WAS','JAC':'JAX','HST':'HOU','GNB':'GB','KAN':'KC','NWE':'NE','NOR':'NO','SFO':'SF','TAM':'TB','CLT':'IND','CRD':'ARI','OTI':'TEN','RAV':'BAL','HTO':'TEN','HOUO':'TEN','BOS':'NE','PHO':'ARI','STL_CARDS':'ARI','CHI_CARDS':'ARI','BAL_COLTS':'IND','DAL_TEXANS':'KC','NY_TITANS':'NYJ','HOU_OILERS':'TEN','TEN_OILERS':'TEN','CLE_RAMS':'LAR','POR_SPARTANS':'DET','BOS_REDSKINS':'WAS','BOS_BRAVES':'WAS','PIT_PIRATES':'PIT','CHI_STALEYS':'CHI'}
 def norm(s):return ''.join(c.lower() for c in unicodedata.normalize('NFD',s) if c.isascii() and c.isalnum())
 def seed():
@@ -27,7 +27,7 @@ def canonical(league,code,season):
     if code=='STL' and 1960<=season<=1987:raise ValueError('Use STL_CARDS for the historical Cardinals')
     return NFL_ALIAS.get(code,code)
 
-def import_csv(path,bank):
+def import_csv(path,bank,merge_preview=False):
     """Require verified positive participation rows, not roster membership."""
     index={(q['league'],q['code']):q for q in bank}; by=defaultdict(dict); counts=defaultdict(set); seen=set(); season_types={'REG','POST'}
     with open(path,encoding='utf-8-sig',newline='') as f:
@@ -52,6 +52,8 @@ def import_csv(path,bank):
             # estimated tenure proxy, not submission rarity
             v['score']=35 if v['games']>=100 else 65 if v['games']>=20 else 100
             a.append(v)
+        if merge_preview:
+            a.extend(x for x in q['answers'] if norm(x['name']) not in by[k])
         q['answers']=sorted(a,key=lambda a:a['name'].casefold());q['coverage']={'first':min(counts[k]),'last':max(counts[k]),'seasons':len(counts[k])}
     return bank
 
@@ -61,6 +63,6 @@ def render(bank,mode):
     meta={'mode':mode,'expanded':mode!='preview','total_teams':62,'nba_teams':30,'nfl_teams':32,'answer_entries':sum(len(q['answers']) for q in bank),'all_time_verified':False}
     dump=lambda x:json.dumps(x,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
     html=(ROOT/'scripts/template.html').read_text().replace('__DATA__',dump(bank)).replace('__META__',dump(meta))
-    (ROOT/'index.html').write_text(html,encoding='utf-8');(ROOT/'data/manifest.json').write_text(json.dumps(meta,indent=2)+'\n');print(meta)
+    (ROOT/'index.html').write_text(html,encoding='utf-8');(ROOT/'scripts/server-bank.json').write_text(dump(bank),encoding='utf-8');(ROOT/'data/manifest.json').write_text(json.dumps(meta,indent=2)+'\n');print(meta)
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--participation',type=Path);a=p.parse_args(); b=seed();render(import_csv(a.participation,b) if a.participation else b,'imported' if a.participation else 'preview')
+    p=argparse.ArgumentParser();p.add_argument('--participation',type=Path);p.add_argument('--merge-preview',action='store_true');a=p.parse_args(); b=seed();render(import_csv(a.participation,b,a.merge_preview) if a.participation else b,'modern+preview' if a.merge_preview and a.participation else 'imported' if a.participation else 'preview')
