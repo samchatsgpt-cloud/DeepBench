@@ -1,9 +1,9 @@
 {
-  "mode": "preview",
-  "expanded": false,
+  "mode": "modern+preview",
+  "expanded": true,
   "total_teams": 62,
   "nba_teams": 30,
   "nfl_teams": 32,
-  "answer_entries": 496,
+  "answer_entries": 18661,
   "all_time_verified": false
 }
