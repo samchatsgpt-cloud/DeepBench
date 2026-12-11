@@ -15,6 +15,7 @@ ALIASES={'CRD':'ARI','PHO':'ARI','PHX':'ARI','GNB':'GB','KAN':'KC','NWE':'NE','N
 def franchise(code, year):
     c=code.strip().upper()
     # PFR's franchise-based codes are preferred; city abbreviations need era checks.
+    if c=='BUF' and year<1960: return None
     if c=='STL': c='ARI' if 1960<=year<=1987 else 'LAR' if 1995<=year<=2015 else ''
     elif c=='BAL' and year<1996: c='IND' if 1953<=year<=1983 else ''
     elif c=='HOU' and year<2002: c='TEN' if 1960<=year<=1996 else ''
@@ -91,23 +92,40 @@ def load_archive(path):
         if len(people)<5000:raise ValueError('Suspiciously small historical profile file')
         yield people,json_records(z.open(games))
 
+def game_key(r, year):
+    """Use documented game-log fields, even when export omits the boxscore ID."""
+    number=str(r.get('game_number') or '').strip()
+    if not number.isdigit() or not 1<=int(number)<=25:
+        return None
+    opponent=str(r.get('opponent') or '').strip().upper()
+    if not re.fullmatch(r'[A-Z0-9]{2,5}',opponent):
+        return None
+    if any(not re.fullmatch(r'\d{1,3}',str(r.get(k,'')).strip()) for k in ('player_team_score','opponent_score')):
+        return None
+    # The source defines game_number as the sequential game in a season.
+    # Use a consistent composite key for all rows so a missing ID cannot
+    # create duplicate game counts for the same player.
+    return (year,int(number),opponent)
+
 def add_history(bank, people, games, *, min_rows=100000, min_new=1000):
     teams={q['code']:q for q in bank if q['league']=='NFL'}
     if len(teams)!=32 or len(bank)!=62:raise ValueError('Expected all 62 teams')
     old=sum(len(q['answers']) for q in bank)
     if old<26692:raise ValueError(f'Expected at least 26,692 existing entries, got {old}')
-    found=collections.defaultdict(dict); seen=set(); skipped=collections.Counter(); years=collections.defaultdict(set); n=0
+    found=collections.defaultdict(dict); seen=set(); skipped=collections.Counter(); years=collections.defaultdict(set); n=0; logged_schema=False
     for r in games:
-        y=int(r['year'])
+        if not logged_schema:
+            print('Historical game fields:', ', '.join(sorted(r)),flush=True)
+            logged_schema=True
+        try: y=int(r['year'])
+        except (KeyError,ValueError,TypeError):
+            skipped['invalid season']+=1;continue
         if not 1940<=y<=2012:continue
-        pid=str(r['player_id']);name=people.get(pid);code=str(r['team'] or '').strip().upper();gid=str(r['game_id'] or '')
+        pid=str(r.get('player_id') or '');name=people.get(pid);code=str(r.get('team') or '').strip().upper()
         if not name:skipped['missing profile']+=1;continue
-        # Require an actual numbered game-log entry with a real game ID and result.
-        number=str(r.get('game_number') or '').strip()
-        if not number.isdigit() or not 1<=int(number)<=25 or not re.fullmatch(r'\d{8}0[a-zA-Z0-9]{3}',gid):
+        gid=game_key(r,y)
+        if gid is None:
             skipped['invalid game record']+=1;continue
-        if any(not str(r.get(k,'')).isdigit() for k in ('player_team_score','opponent_score')):
-            skipped['missing result']+=1;continue
         if str(r.get('status','')).strip().lower() in {'inactive','did not play','dnp','did not dress'}:
             skipped['inactive']+=1;continue
         team=franchise(code,y)
