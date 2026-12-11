@@ -18,6 +18,7 @@ jobs:
       - run: python -m unittest discover -s scripts -p 'test_*.py'
       - run: python scripts/fetch_modern.py
       - run: python scripts/build_database.py --participation data/modern-participation.csv --merge-preview
+      - run: python scripts/expand_nba_history.py
       - name: Commit expanded bank
         run: |
           git config user.name 'deep-bench-data[bot]'
