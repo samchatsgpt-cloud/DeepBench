@@ -2,7 +2,7 @@
 """Download documented modern participation sources; never claim all-time coverage.
 No requests to scrape Sports Reference. Outputs normalized, deduplicated evidence.
 """
-import argparse,csv,gzip,io,re,urllib.request, tempfile
+import argparse,csv,gzip,io,re,urllib.request, tempfile, time, http.client
 from pathlib import Path
 from collections import defaultdict
 from build_database import canonical,seed,ROOT
@@ -12,9 +12,36 @@ FIELDS=['league','team_code','season','player_id','player_name','games','season_
 NBA_FILES=[(f'regular_season_box_scores_2010_2024_part_{i}.csv','REG') for i in range(1,4)]+[('play_off_box_scores_2010_2024.csv','POST')]
 TEAMS={(q['league'],q['code']) for q in seed()}
 def rows(url):
-    with urllib.request.urlopen(urllib.request.Request(url,headers={'User-Agent':'DeepBench data importer'}),timeout=90) as response:
-        stream=gzip.GzipFile(fileobj=response) if url.endswith('.gz') else response
-        yield from csv.DictReader(io.TextIOWrapper(stream,encoding='utf-8-sig',newline=''))
+    # Finish and validate each download before yielding rows, so retries never
+    # contribute partial records. Use plain CSV for NFL to avoid bad gzip assets.
+    with tempfile.TemporaryFile() as downloaded:
+        for attempt in range(1, 4):
+            try:
+                downloaded.seek(0); downloaded.truncate()
+                print(f'Downloading {url} (attempt {attempt}/3)', flush=True)
+                request=urllib.request.Request(url, headers={
+                    'User-Agent':'DeepBench data importer', 'Accept-Encoding':'identity'})
+                with urllib.request.urlopen(request, timeout=90) as response:
+                    expected=response.headers.get('Content-Length')
+                    while chunk:=response.read(1024*1024):
+                        downloaded.write(chunk)
+                    if expected is not None and downloaded.tell()!=int(expected):
+                        raise EOFError(f'Incomplete download: {downloaded.tell()} of {expected} bytes')
+                if downloaded.tell()==0:raise EOFError('Empty download')
+                downloaded.seek(0)
+                if url.endswith('.gz'):
+                    # Verify the complete gzip stream including its checksum.
+                    with gzip.GzipFile(fileobj=downloaded) as gz:
+                        while gz.read(1024*1024):pass
+                    downloaded.seek(0)
+                break
+            except (OSError, EOFError, http.client.HTTPException) as exc:
+                print(f'Download failed: {url}: {exc}', flush=True)
+                if attempt==3:raise
+                time.sleep(2**attempt)
+        stream=gzip.GzipFile(fileobj=downloaded) if url.endswith('.gz') else downloaded
+        with io.TextIOWrapper(stream, encoding='utf-8-sig', newline='') as text:
+            yield from csv.DictReader(text)
 def minutes(v):
     v=str(v or '').strip()
     if not v:return 0
@@ -56,8 +83,8 @@ def run(out):
         print(url,count,flush=True)
     for file,kind in NBA_FILES:
         url=NBA+file;add(rows(url),lambda r:nba_row(r,kind),url)
-    for year in range(2012,2026):
-        url=NFL+f'snap_counts_{year}.csv.gz';add(rows(url),nfl_row,url)
+    for year in range(2013,2026):
+        url=NFL+f'snap_counts_{year}.csv';add(rows(url),nfl_row,url)
     coverage=defaultdict(set)
     for l,c,y,p,t in groups:coverage[l,c].add(p)
     if any(len(coverage[k])<100 for k in TEAMS):raise ValueError('Incomplete modern download; not overwriting roster')
