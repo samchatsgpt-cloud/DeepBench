@@ -1,0 +1,62 @@
+NBA|ATL|Atlanta Hawks|Dominique Wilkins;Trae Young;Joe Johnson;Josh Smith;Al Horford;Zaza Pachulia;Acie Law;Salim Stoudamire
+NBA|BOS|Boston Celtics|Larry Bird;Paul Pierce;Jayson Tatum;Rajon Rondo;Brandon Bass;Kris Joseph;Gabe Pruitt;Guerschon Yabusele
+NBA|BKN|Brooklyn Nets|Buck Williams;Jason Kidd;Vince Carter;Brook Lopez;Richard Jefferson;Nenad Krstic;Bostjan Nachbar;MarShon Brooks
+NBA|CHA|Charlotte Hornets|Kemba Walker;Larry Johnson;Alonzo Mourning;Muggsy Bogues;Gerald Wallace;D.J. Augustin;Matt Carroll;Adam Morrison
+NBA|CHI|Chicago Bulls|Michael Jordan;Scottie Pippen;Derrick Rose;Joakim Noah;Luol Deng;Kirk Hinrich;Andres Nocioni;Omer Asik
+NBA|CLE|Cleveland Cavaliers|LeBron James;Kyrie Irving;Kevin Love;Mark Price;Zydrunas Ilgauskas;Daniel Gibson;Sasha Pavlovic;Darnell Jackson
+NBA|DAL|Dallas Mavericks|Dirk Nowitzki;Luka Doncic;Jason Terry;Michael Finley;Josh Howard;J.J. Barea;Devin Harris;Pops Mensah-Bonsu
+NBA|DEN|Denver Nuggets|Nikola Jokic;Carmelo Anthony;Alex English;Chauncey Billups;Nene;J.R. Smith;Linas Kleiza;Johan Petro
+NBA|DET|Detroit Pistons|Isiah Thomas;Grant Hill;Ben Wallace;Chauncey Billups;Richard Hamilton;Tayshaun Prince;Jason Maxiell;Walter Herrmann
+NBA|GSW|Golden State Warriors|Stephen Curry;Klay Thompson;Rick Barry;Wilt Chamberlain;Monta Ellis;Andris Biedrins;Anthony Morrow;Kelenna Azubuike
+NBA|HOU|Houston Rockets|Hakeem Olajuwon;James Harden;Yao Ming;Tracy McGrady;Steve Francis;Shane Battier;Chuck Hayes;Luther Head
+NBA|IND|Indiana Pacers|Reggie Miller;Paul George;Jermaine O'Neal;Danny Granger;Roy Hibbert;Jeff Foster;Jamaal Tinsley;Sarunas Jasikevicius
+NBA|LAC|Los Angeles Clippers|Chris Paul;Blake Griffin;Kawhi Leonard;Elton Brand;Corey Maggette;Chris Kaman;Quinton Ross;Yaroslav Korolev
+NBA|LAL|Los Angeles Lakers|Kobe Bryant;Magic Johnson;Shaquille O'Neal;Kareem Abdul-Jabbar;Pau Gasol;Sasha Vujacic;Luke Walton;Sun Yue
+NBA|MEM|Memphis Grizzlies|Marc Gasol;Mike Conley;Ja Morant;Zach Randolph;Pau Gasol;Shane Battier;Hakim Warrick;Hamed Haddadi
+NBA|MIA|Miami Heat|Dwyane Wade;LeBron James;Alonzo Mourning;Chris Bosh;Udonis Haslem;Mario Chalmers;Joel Anthony;Yakhouba Diawara
+NBA|MIL|Milwaukee Bucks|Giannis Antetokounmpo;Kareem Abdul-Jabbar;Ray Allen;Michael Redd;Andrew Bogut;Charlie Villanueva;Ersan Ilyasova;Dan Gadzuric
+NBA|MIN|Minnesota Timberwolves|Kevin Garnett;Anthony Edwards;Karl-Anthony Towns;Kevin Love;Wally Szczerbiak;Ricky Rubio;Marko Jaric;Ndudi Ebi
+NBA|NOP|New Orleans Pelicans|Chris Paul;Anthony Davis;Zion Williamson;David West;Peja Stojakovic;Tyson Chandler;Julian Wright;Hilton Armstrong
+NBA|NYK|New York Knicks|Patrick Ewing;Carmelo Anthony;Walt Frazier;Willis Reed;John Starks;Nate Robinson;Renaldo Balkman;Mardy Collins
+NBA|OKC|Oklahoma City Thunder|Kevin Durant;Russell Westbrook;Gary Payton;Shawn Kemp;James Harden;Nick Collison;Thabo Sefolosha;Robert Swift
+NBA|ORL|Orlando Magic|Shaquille O'Neal;Penny Hardaway;Dwight Howard;Tracy McGrady;Rashard Lewis;Hedo Turkoglu;Jameer Nelson;Marcin Gortat
+NBA|PHI|Philadelphia 76ers|Allen Iverson;Julius Erving;Joel Embiid;Charles Barkley;Andre Iguodala;Samuel Dalembert;Willie Green;Royal Ivey
+NBA|PHX|Phoenix Suns|Steve Nash;Charles Barkley;Devin Booker;Amare Stoudemire;Shawn Marion;Leandro Barbosa;Boris Diaw;Pat Burke
+NBA|POR|Portland Trail Blazers|Damian Lillard;Clyde Drexler;Bill Walton;Brandon Roy;LaMarcus Aldridge;Travis Outlaw;Martell Webster;Sergio Rodriguez
+NBA|SAC|Sacramento Kings|Chris Webber;Oscar Robertson;DeMarcus Cousins;Mitch Richmond;Mike Bibby;Bobby Jackson;Francisco Garcia;Quincy Douby
+NBA|SAS|San Antonio Spurs|Tim Duncan;David Robinson;Manu Ginobili;Tony Parker;Kawhi Leonard;Bruce Bowen;Fabricio Oberto;Nando De Colo
+NBA|TOR|Toronto Raptors|Vince Carter;Kyle Lowry;DeMar DeRozan;Chris Bosh;Kawhi Leonard;Jose Calderon;Andrea Bargnani;Pape Sow
+NBA|UTA|Utah Jazz|Karl Malone;John Stockton;Donovan Mitchell;Rudy Gobert;Deron Williams;Mehmet Okur;Andrei Kirilenko;Kyrylo Fesenko
+NBA|WAS|Washington Wizards|Wes Unseld;Elvin Hayes;Gilbert Arenas;John Wall;Bradley Beal;Antawn Jamison;Etan Thomas;Oleksiy Pecherov
+NFL|ARI|Arizona Cardinals|Larry Fitzgerald;Kurt Warner;Patrick Peterson;Anquan Boldin;Adrian Wilson;Darnell Dockett;Steve Breaston;Early Doucet
+NFL|ATL|Atlanta Falcons|Matt Ryan;Julio Jones;Michael Vick;Deion Sanders;Roddy White;Michael Turner;Harry Douglas;Jerious Norwood
+NFL|BAL|Baltimore Ravens|Ray Lewis;Ed Reed;Lamar Jackson;Joe Flacco;Terrell Suggs;Todd Heap;Dennis Pitta;Yamon Figurs
+NFL|BUF|Buffalo Bills|Jim Kelly;Josh Allen;Thurman Thomas;Bruce Smith;Andre Reed;Fred Jackson;Lee Evans;Roscoe Parrish
+NFL|CAR|Carolina Panthers|Cam Newton;Steve Smith;Luke Kuechly;Julius Peppers;Christian McCaffrey;DeAngelo Williams;Jonathan Stewart;Keary Colbert
+NFL|CHI|Chicago Bears|Walter Payton;Dick Butkus;Brian Urlacher;Devin Hester;Matt Forte;Lance Briggs;Rex Grossman;Adrian Peterson
+NFL|CIN|Cincinnati Bengals|Joe Burrow;Ja'Marr Chase;Chad Johnson;Anthony Munoz;Carson Palmer;T.J. Houshmandzadeh;Rudi Johnson;Kelley Washington
+NFL|CLE|Cleveland Browns|Jim Brown;Joe Thomas;Myles Garrett;Bernie Kosar;Nick Chubb;Josh Cribbs;Braylon Edwards;Dennis Northcutt
+NFL|DAL|Dallas Cowboys|Emmitt Smith;Troy Aikman;Michael Irvin;Roger Staubach;Tony Romo;Dez Bryant;Miles Austin;Sam Hurd
+NFL|DEN|Denver Broncos|John Elway;Peyton Manning;Terrell Davis;Von Miller;Shannon Sharpe;Rod Smith;Tatum Bell;Brandon Stokley
+NFL|DET|Detroit Lions|Barry Sanders;Calvin Johnson;Matthew Stafford;Bobby Layne;Herman Moore;Jason Hanson;Kevin Jones;Mike Furrey
+NFL|GB|Green Bay Packers|Brett Favre;Aaron Rodgers;Bart Starr;Reggie White;Davante Adams;Donald Driver;James Jones;Brandon Jackson
+NFL|HOU|Houston Texans|J.J. Watt;Andre Johnson;DeAndre Hopkins;Arian Foster;Matt Schaub;Owen Daniels;Kevin Walter;Jacoby Jones
+NFL|IND|Indianapolis Colts|Peyton Manning;Johnny Unitas;Marvin Harrison;Reggie Wayne;Andrew Luck;Edgerrin James;Dallas Clark;Craphonso Thorpe
+NFL|JAX|Jacksonville Jaguars|Fred Taylor;Tony Boselli;Maurice Jones-Drew;Jimmy Smith;Mark Brunell;David Garrard;Marcedes Lewis;Reggie Williams
+NFL|KC|Kansas City Chiefs|Patrick Mahomes;Travis Kelce;Len Dawson;Derrick Thomas;Tony Gonzalez;Priest Holmes;Dante Hall;Samie Parker
+NFL|LAC|Los Angeles Chargers|LaDainian Tomlinson;Philip Rivers;Dan Fouts;Junior Seau;Antonio Gates;Vincent Jackson;Malcom Floyd;Legedu Naanee
+NFL|LAR|Los Angeles Rams|Aaron Donald;Kurt Warner;Marshall Faulk;Eric Dickerson;Isaac Bruce;Torry Holt;Marc Bulger;Dane Looker
+NFL|LV|Las Vegas Raiders|Bo Jackson;Tim Brown;Marcus Allen;Ken Stabler;Charles Woodson;Rich Gannon;Jerry Porter;Ronald Curry
+NFL|MIA|Miami Dolphins|Dan Marino;Larry Csonka;Jason Taylor;Zach Thomas;Ricky Williams;Ronnie Brown;Chris Chambers;Greg Camarillo
+NFL|MIN|Minnesota Vikings|Randy Moss;Adrian Peterson;Fran Tarkenton;Cris Carter;Justin Jefferson;Daunte Culpepper;Michael Bennett;Troy Williamson
+NFL|NE|New England Patriots|Tom Brady;Rob Gronkowski;Julian Edelman;Randy Moss;Tedy Bruschi;Kevin Faulk;Bethel Johnson;Chad Jackson
+NFL|NO|New Orleans Saints|Drew Brees;Alvin Kamara;Archie Manning;Rickey Jackson;Marques Colston;Reggie Bush;Devery Henderson;Robert Meachem
+NFL|NYG|New York Giants|Lawrence Taylor;Eli Manning;Michael Strahan;Phil Simms;Tiki Barber;Amani Toomer;Domenik Hixon;Sinorice Moss
+NFL|NYJ|New York Jets|Joe Namath;Curtis Martin;Darrelle Revis;Don Maynard;Chad Pennington;Wayne Chrebet;Jerricho Cotchery;Brad Smith
+NFL|PHI|Philadelphia Eagles|Reggie White;Brian Dawkins;Donovan McNabb;Jalen Hurts;Brian Westbrook;DeSean Jackson;Jason Avant;Hank Baskett
+NFL|PIT|Pittsburgh Steelers|Terry Bradshaw;Joe Greene;Ben Roethlisberger;Troy Polamalu;Hines Ward;Jerome Bettis;Antwaan Randle El;Cedrick Wilson
+NFL|SEA|Seattle Seahawks|Steve Largent;Russell Wilson;Marshawn Lynch;Bobby Wagner;Shaun Alexander;Matt Hasselbeck;Bobby Engram;Seneca Wallace
+NFL|SF|San Francisco 49ers|Joe Montana;Jerry Rice;Steve Young;Patrick Willis;Frank Gore;Terrell Owens;Arnaz Battle;Michael Robinson
+NFL|TB|Tampa Bay Buccaneers|Tom Brady;Derrick Brooks;Warren Sapp;Mike Evans;John Lynch;Mike Alstott;Michael Clayton;Maurice Stovall
+NFL|TEN|Tennessee Titans|Steve McNair;Eddie George;Warren Moon;Derrick Henry;Chris Johnson;Keith Bulluck;Drew Bennett;Tyrone Calico
+NFL|WAS|Washington Commanders|John Riggins;Darrell Green;Art Monk;Sean Taylor;Clinton Portis;Santana Moss;Antwaan Randle El;Malcolm Kelly
