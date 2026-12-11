@@ -2,6 +2,12 @@ import BANK from './scripts/server-bank.json' with {type:'json'};
 const D=86400000, ROUND=25000;
 const teams=new Map(BANK.map(q=>[q.id,q]));
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// Team-scoped name matching: exact names first, then unique surnames, then conservative typos.
+function nameWords(value){return String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/['’‘.]/g,'').trim().split(/\s+/).filter(Boolean)}
+function nameForms(a){const full=new Set(),last=new Set();for(const n of [a.name,...(a.aliases||[])]){let w=nameWords(n);const original=norm(n);if(original)full.add(original);while(w.length>1&&/^(jr|sr|ii|iii|iv|v)$/.test(w.at(-1)))w.pop();if(w.length){full.add(norm(w.join(' ')));last.add(norm(w.at(-1)));if(w.length>2&&/^(de|del|da|dos|van|von|la|le|st)$/.test(w.at(-2)))last.add(norm(w.slice(-2).join(' ')));}}return {full:[...full].filter(Boolean),last:[...last].filter(Boolean)}}
+function nameDistance(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=0;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[a.length][b.length]}
+function resolveName(q,raw){const s=norm(String(raw??''));if(!s||s.length>90)return {answer:null,ambiguous:false};const rows=q.answers.map(a=>({a,...nameForms(a)}));const resolve=matches=>({answer:matches.length===1?matches[0].a:null,ambiguous:matches.length>1});let m=rows.filter(r=>r.full.includes(s));if(m.length)return resolve(m);m=rows.filter(r=>r.last.includes(s));if(m.length)return resolve(m);if(s.length<4)return resolve([]);const single=nameWords(raw).length===1;const limit=s.length>=9?2:1;let best=Infinity,winners=[];for(const r of rows){const forms=single?[...r.full,...r.last]:r.full;let distance=Infinity;for(const f of forms){if(Math.abs(f.length-s.length)>limit||f.length<4)continue;distance=Math.min(distance,nameDistance(s,f))}if(distance>limit)continue;if(distance<best){best=distance;winners=[r]}else if(distance===best)winners.push(r)}return resolve(winners)}
+function match(q,raw){return resolveName(q,raw).answer}
 function dateKey(){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=t=>p.find(x=>x.type===t).value;return `${v('year')}-${v('month')}-${v('day')}`}
 function shuffle(items,seed){let a=items.slice(),x=seed>>>0;function rand(){x=(x+0x6D2B79F5)>>>0;let z=x;z=Math.imul(z^(z>>>15),z|1);z^=z+Math.imul(z^(z>>>7),z|61);return ((z^(z>>>14))>>>0)/4294967296}for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 export function dailyIDs(d){const n=Math.floor(Date.parse(d+'T00:00:00Z')/D),parity=((n%2)+2)%2,a=shuffle(BANK.filter(q=>q.league==='NBA'),n^0x123abc),b=shuffle(BANK.filter(q=>q.league==='NFL'),n^0x456def);let ai=0,bi=0;return Array.from({length:7},(_,i)=>(i+parity)%2===0?a[ai++].id:b[bi++].id)}
@@ -37,7 +43,7 @@ async function api(request,env,url){
  if(url.pathname!=='/api/submit')return json({error:'Not found'},404);
  if(body.round!==i||!run.deadline)return json(s);
  const timed=Date.now()>run.deadline,raw=timed?'':String(body.raw??'').trim().slice(0,90),q=teams.get(s.ids[i]);
- const candidates=q.answers.filter(a=>[a.name,...(a.aliases||[])].some(n=>norm(n)===norm(raw)));const a=candidates.length===1?candidates[0]:null;
+ const resolved=resolveName(q,raw);if(!timed&&resolved.ambiguous)return json({...s,ambiguous:true});const a=resolved.answer;
  const duplicate=!!a&&s.results.some(r=>r.points>0&&teams.get(r.id).league===q.league&&norm(r.canonical)===norm(a.name));
  const player=a&&!duplicate?norm(a.name):'';
  // One atomic insert computes frequency inside the database and guards against duplicate submissions.
