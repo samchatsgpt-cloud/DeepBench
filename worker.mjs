@@ -15,7 +15,40 @@ export function dailyIDs(d){const n=Math.floor(Date.parse(d+'T00:00:00Z')/D),par
 export function score(same,peers){return peers?Math.max(1,Math.round(100*(1-same/peers))):100}
 const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 const uuid=()=>crypto.randomUUID();
-async function state(db,run){const {results}=await db.prepare('SELECT * FROM answers WHERE run_id=? ORDER BY round').bind(run.id).all();return {date:run.day,alias:run.alias,ids:dailyIDs(run.day),deadline:run.deadline,results:results.map(r=>({id:r.team,raw:r.raw,canonical:r.canonical,points:r.points,timed:!!r.timed,duplicate:!!r.duplicate,unverified:!!r.unverified,peers:r.peers,same:r.same})),phase:results.length===7?'finished':run.deadline?'question':results.length?'feedback':'question'}}
+function randomIDs(day,seed){const a=shuffle(BANK.filter(q=>q.league==='NBA'),seed^0x123abc),b=shuffle(BANK.filter(q=>q.league==='NFL'),seed^0x456def);const parity=Math.floor(Date.parse(day+'T00:00:00Z')/D)%2;let ai=0,bi=0;return Array.from({length:7},(_,i)=>(i+parity)%2===0?a[ai++].id:b[bi++].id)}
+// DB_RELIABILITY_V1: persisted daily draw; only reveal the active team.
+const MODE='pro', GUEST_LIMIT=5;
+async function challenge(db,day){
+ let row=await db.prepare('SELECT ids,salt FROM daily_challenges WHERE mode=? AND day=?').bind(MODE,day).first();
+ if(!row){
+   // Keep the legacy draw for a day already in progress at migration time.
+   const old=await db.prepare('SELECT id FROM runs WHERE day=? LIMIT 1').bind(day).first();
+   const seed=crypto.getRandomValues(new Uint32Array(1))[0];
+   const ids=old?dailyIDs(day):randomIDs(day,seed);
+   if(ids.length!==7||new Set(ids).size!==7)throw Error('Invalid daily team draw');
+   await db.prepare('INSERT OR IGNORE INTO daily_challenges(mode,day,ids,salt) VALUES(?,?,?,?)').bind(MODE,day,JSON.stringify(ids),uuid()).run();
+   row=await db.prepare('SELECT ids,salt FROM daily_challenges WHERE mode=? AND day=?').bind(MODE,day).first();
+ }
+ const ids=JSON.parse(row.ids);
+ if(ids.length!==7||new Set(ids).size!==7||ids.some(id=>!teams.has(id)))throw Error('Locked daily teams unavailable; restore roster bank');
+ return {ids,salt:row.salt};
+}
+async function networkKey(request,salt){
+ const ip=request.headers.get('CF-Connecting-IP')||'unknown';
+ const data=new TextEncoder().encode(salt+'|'+ip);
+ const hash=await crypto.subtle.digest('SHA-256',data);
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function aliasFor(value,id){const a=String(value??'').trim();return /^[A-Za-z0-9 _-]{2,24}$/.test(a)?a:'Scout-'+id.slice(0,8)}
+async function admit(db,request,day,body,locked){
+ const network=await networkKey(request,locked.salt), id=uuid();
+ await db.batch([
+ db.prepare(`INSERT OR IGNORE INTO daily_admissions(mode,day,network,guest) SELECT ?,?,?,? WHERE (SELECT count(*) FROM daily_admissions WHERE mode=? AND day=? AND network=?)<?`).bind(MODE,day,network,body.guest,MODE,day,network,GUEST_LIMIT),
+ db.prepare(`INSERT OR IGNORE INTO runs(id,guest,day,alias) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM daily_admissions WHERE mode=? AND day=? AND guest=?)`).bind(id,body.guest,day,aliasFor(body.alias,id),MODE,day,body.guest)]);
+ return getRun(db,body.guest,day);
+}
+
+async function state(db,run,locked){const {results}=await db.prepare('SELECT * FROM answers WHERE run_id=? ORDER BY round').bind(run.id).all();return {date:run.day,alias:run.alias,ids:locked.ids.map((id,i)=>i<results.length||(i===results.length&&run.deadline)?id:null),deadline:run.deadline,serverNow:Date.now(),results:results.map(r=>({id:r.team,raw:r.raw,canonical:r.canonical,points:r.points,timed:!!r.timed,duplicate:!!r.duplicate,unverified:!!r.unverified,peers:r.peers,same:r.same})),phase:results.length===7?'finished':run.deadline?'question':results.length?'feedback':'question'}}
 async function getRun(db,guest,day){return db.prepare('SELECT * FROM runs WHERE guest=? AND day=?').bind(guest,day).first()}
 async function api(request,env,url){
  const db=env.DB,day=dateKey(); if(!db)return json({error:'Online beta not configured'},503);
@@ -30,26 +63,34 @@ async function api(request,env,url){
  const origin=request.headers.get('Origin');if(origin&&origin!==url.origin)return json({error:'Invalid origin'},403);
  if(!request.headers.get('Content-Type')?.startsWith('application/json'))return json({error:'JSON required'},415);
  const text=await request.text();if(text.length>2048)return json({error:'Request too large'},413);let body;try{body=JSON.parse(text)}catch{return json({error:'Invalid JSON'},400)};
- if(!body||typeof body.guest!=='string'||!/^[a-f0-9-]{36}$/.test(body.guest))return json({error:'Invalid guest key'},400);
+ if(!body||typeof body.guest!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(body.guest))return json({error:'Invalid guest key'},400);
+ body.guest=body.guest.toLowerCase();
  let run=await getRun(db,body.guest,day);
+ const locked=await challenge(db,day);
  if(url.pathname==='/api/start'){
-   if(!run){const id=uuid();await db.prepare('INSERT OR IGNORE INTO runs(id,guest,day,alias) VALUES(?,?,?,?)').bind(id,body.guest,day,'Scout-'+id.slice(0,8)).run();run=await getRun(db,body.guest,day)}return json(await state(db,run));
+   if(!run)run=await admit(db,request,day,body,locked);if(!run)return json({error:'Daily guest limit reached on this network. Use your original browser or practice.'},429);return json(await state(db,run,locked));
  }
  if(!run||body.date!==day)return json({error:'Start today’s game again'},409);
- const s=await state(db,run),i=s.results.length;if(i===7)return json(s);
+ if(url.pathname==='/api/report'){
+   if(!Number.isInteger(body.round)||body.round<0||body.round>6)return json({error:'Invalid round'},400);
+   const a=await db.prepare('SELECT team,raw,unverified FROM answers WHERE run_id=? AND round=?').bind(run.id,body.round).first();
+   if(!a||!a.unverified||!a.raw)return json({error:'Only unverified answers can be reported'},400);
+   await db.prepare('INSERT OR IGNORE INTO missing_player_reports(mode,day,run_id,round,team,raw,created_at) VALUES(?,?,?,?,?,?,?)').bind(MODE,day,run.id,body.round,a.team,a.raw,Date.now()).run();return json({reported:true});
+ }
+ const s=await state(db,run,locked),i=s.results.length;if(i===7)return json(s);
  if(url.pathname==='/api/round'){
    if(!run.deadline)await db.prepare('UPDATE runs SET deadline=? WHERE id=? AND deadline IS NULL AND (SELECT count(*) FROM answers WHERE run_id=?)=?').bind(Date.now()+ROUND,run.id,run.id,i).run();
-   return json(await state(db,await getRun(db,body.guest,day)));
+   return json(await state(db,await getRun(db,body.guest,day),locked));
  }
  if(url.pathname!=='/api/submit')return json({error:'Not found'},404);
  if(body.round!==i||!run.deadline)return json(s);
- const timed=Date.now()>run.deadline,raw=timed?'':String(body.raw??'').trim().slice(0,90),q=teams.get(s.ids[i]);
+ const timed=Date.now()>=run.deadline,raw=timed?'':String(body.raw??'').trim().slice(0,90),q=teams.get(locked.ids[i]);
  const resolved=resolveName(q,raw);if(!timed&&resolved.ambiguous)return json({...s,ambiguous:true});const a=resolved.answer;
  const duplicate=!!a&&s.results.some(r=>r.points>0&&teams.get(r.id).league===q.league&&norm(r.canonical)===norm(a.name));
  const player=a&&!duplicate?norm(a.name):'';
  // One atomic insert computes frequency inside the database and guards against duplicate submissions.
  const sql=`INSERT OR IGNORE INTO answers(run_id,round,day,team,league,player,canonical,raw,points,timed,duplicate,unverified,peers,same) SELECT ?,?,?,?,?,?,?,?,CASE WHEN ?='' THEN 0 WHEN freq.peers=0 THEN 100 ELSE max(1,round(100.0*(freq.peers-freq.same)/freq.peers)) END,?,?,?,freq.peers,freq.same FROM (SELECT count(*) peers,coalesce(sum(CASE WHEN player=? THEN 1 ELSE 0 END),0) same FROM answers WHERE day=? AND team=? AND player<>'') freq WHERE EXISTS(SELECT 1 FROM runs WHERE id=? AND deadline=?) AND (SELECT count(*) FROM answers WHERE run_id=?)=?`;
  await db.batch([db.prepare(sql).bind(run.id,i,day,q.id,q.league,player,a?.name||'',raw,player,+timed,+duplicate,+(!!raw&&!a),player,day,q.id,run.id,run.deadline,run.id,i),db.prepare('UPDATE runs SET deadline=NULL WHERE id=? AND deadline=? AND EXISTS(SELECT 1 FROM answers WHERE run_id=? AND round=?)').bind(run.id,run.deadline,run.id,i)]);
- return json(await state(db,await getRun(db,body.guest,day)));
+ return json(await state(db,await getRun(db,body.guest,day),locked));
 }
 export default {async fetch(request,env){const u=new URL(request.url);if(u.pathname.startsWith('/api/college/'))return collegeWorker.fetch(request,env);if(!u.pathname.startsWith('/api/'))return env.ASSETS?env.ASSETS.fetch(request):new Response('Not found',{status:404});try{return await api(request,env,u)}catch(e){console.error('Deep Bench API',e.message);return json({error:'Online beta unavailable; try again or use practice.'},503)}}};
