@@ -1,3 +1,4 @@
+import collegeWorker from './college-worker.mjs';
 import BANK from './scripts/server-bank.json' with {type:'json'};
 const D=86400000, ROUND=25000;
 const teams=new Map(BANK.map(q=>[q.id,q]));
@@ -51,4 +52,4 @@ async function api(request,env,url){
  await db.batch([db.prepare(sql).bind(run.id,i,day,q.id,q.league,player,a?.name||'',raw,player,+timed,+duplicate,+(!!raw&&!a),player,day,q.id,run.id,run.deadline,run.id,i),db.prepare('UPDATE runs SET deadline=NULL WHERE id=? AND deadline=? AND EXISTS(SELECT 1 FROM answers WHERE run_id=? AND round=?)').bind(run.id,run.deadline,run.id,i)]);
  return json(await state(db,await getRun(db,body.guest,day)));
 }
-export default {async fetch(request,env){const u=new URL(request.url);if(!u.pathname.startsWith('/api/'))return env.ASSETS?env.ASSETS.fetch(request):new Response('Not found',{status:404});try{return await api(request,env,u)}catch(e){console.error('Deep Bench API',e.message);return json({error:'Online beta unavailable; try again or use practice.'},503)}}};
+export default {async fetch(request,env){const u=new URL(request.url);if(u.pathname.startsWith('/api/college/'))return collegeWorker.fetch(request,env);if(!u.pathname.startsWith('/api/'))return env.ASSETS?env.ASSETS.fetch(request):new Response('Not found',{status:404});try{return await api(request,env,u)}catch(e){console.error('Deep Bench API',e.message);return json({error:'Online beta unavailable; try again or use practice.'},503)}}};
